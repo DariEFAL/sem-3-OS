@@ -31,10 +31,10 @@ void run_benchmark_parallel(size_t M_max) {
         }
 
         double det_seq = 0;
-        int rep = (n <= 6) ? 1000 : (n <= 8 ? 100 : 10);
+        int rep = (n <= 6) ? 1000 : (n <= 8 ? 500 : 20);
         double T1 = measure_single_t(n, A, &det_seq, rep);
 
-        for (size_t M = 1; M <= M_max; M *= 2) {
+        for (size_t M = 1; M <= M_max; M++) {
             int err = 0;
             double det_par = 0;
             double T_M = measure_parallel(n, A, M, &det_par, rep, &err);

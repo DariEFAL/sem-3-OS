@@ -58,6 +58,6 @@ build/
 build_O2/
 build_O0/
 
-benchmark_parallel.txt
+
 benchmark_single_threaded.txt
 bench.txt

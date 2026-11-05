@@ -72,12 +72,6 @@ int main(int argc, char *argv[]) {
     printf("n = %zu, M = %zu\n", n, max_threads);
     printf("det = %.10f\n", det);
 
-    double det_seq = 0;
-    int rc_seq = det_single_threaded(n, matrix, &det_seq);
-    if (rc_seq == 0) {
-        printf("det_single = %.10f, diff = %.2e\n", det_seq, fabs(det - det_seq));
-    }
-
     free_matrix(matrix, n);
     return 0;
 }

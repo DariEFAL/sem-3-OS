@@ -36,33 +36,28 @@ cmake -DCMAKE_C_FLAGS="-O2" ..
 cmake --build .
 cd ..
 
+#tee - записать вывод в файл
 ./build_O2/program --benchSingleT | tee ./report/benchmark_single_threaded.txt
 
 ./build_O2/program --benchParallel | tee ./report/benchmark_parallel.txt
 
-./build_O2/program --threads 4 --matrix ./tests/matrix3.txt
+./build_O2/program --threads 4 --matrix ./tests/matrix1.txt
 
 #тестовые файлы
 ./tests/matrix1.txt # 120
 ./tests/matrix2.txt # -3
 ./tests/matrix3.txt 
-
-#Вывод strace (-f : отслеживать дочерние процессы)
-strace -f ./build/parent
 ```
 
 ```bash
 nproc #кол-во ядер
-#получаем PID
-ps -ef | grep ./build_O2/program 
-#убить процесс
-kill -9 PID
+#Вывод strace (-f : отслеживать дочерние процессы)
+strace -f ./build_O2/program --threads 4 --matrix ./tests/matrix3.txt
+strace -f -e trace=clone3 ./build_O2/program --threads 4 --matrix ./tests/matrix3.txt
 
-ps -o nlwp _ #PID
-nlwp означает Number of Light Weight Processes, то есть количество потоков. Вы также можете использовать thcount, эффект будет таким же:
+#если программа медленно работает можно использовать для проверки потоков 
+pgrep -f "./build_O2/program"
+ps -L -p <id найденого пороцесса>
 
-ps -o thcount _ #PID
-
-# каждый поток отдельно (а не только количество)
-ps -T -p 12345
+ps -o pid,rss,vsz,cmd -p <id>
 ```

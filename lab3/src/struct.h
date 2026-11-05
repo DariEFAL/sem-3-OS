@@ -21,8 +21,8 @@ typedef struct {
     size_t n;
     size_t tid; // номер потока (0..M-1)
     size_t M; // всего потоков
-    double partial; // сюда поток сложит свою часть
-    int error; //код ошибки
+    double partial;
+    int error;
 } WorkerArg;
 
 
