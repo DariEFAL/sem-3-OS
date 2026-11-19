@@ -20,7 +20,7 @@
 * реализация на си, код из 2ой лабы
 
 ```bash
-cd lab2
+cd lab4
 mkdir build
 cd build
 cmake ..
