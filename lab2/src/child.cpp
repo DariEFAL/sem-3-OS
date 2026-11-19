@@ -1,52 +1,69 @@
-#include <iostream>
-#include <sstream>
-#include <string>
-#include <limits> // Обязательно для std::numeric_limits 
-// Если произошло переполнение в переменную записывается std::numeric_limits<double>::infinity()
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
 
-int main() {
-    //число число число<endline>
-    // Дочерний процесс производит деление первого числа команда, на последующие числа в команде
-    std::string line;
+#define LINE_SIZE 4096
+
+int main(void) {
+    char line[LINE_SIZE];
     int line_number = 0;
 
-    while (std::getline(std::cin, line)) {
+    while (fgets(line, sizeof(line), stdin) != NULL) {
         line_number++;
 
-        std::istringstream iss(line);
-        double res = 0, x = 0;
-        iss >> res;
-        if (iss.fail() && res == std::numeric_limits<double>::max()) {
-            /*
-            для C++11 и выше
-            Если число в строке превышает лимиты double, поток обязан выставить флаг ошибки iss.fail().
-            При этом в переменную res записывается не бесконечность (inf), а std::numeric_limits<double>::max() 
-            факт: При переполнении в переменную записывается std::numeric_limits<double>::infinity(). это может проверить std::isinf(res)) это работает только при арифмитических операциях
-            */
-            std::cout << "Error: неправильный ввод в строке " << line_number << ", произошло переполнение\n";
+        int only_space = 1;
+        for (char *c = line; *c; ++c) { //условие *c - пока не встретили '\0'
+            if (*c != ' ' && *c != '\t' && *c != '\n' && *c != '\r') {
+                only_space = 0;
+                break;
+            }
+        }
+        if (only_space) continue;
+
+        char *p = line; //текущая позиция чтения в строке. Начинаем с начала
+        char *end; //strtod запишет указатель на первый нераспознанный символ
+
+        // первое число
+        errno = 0;
+        double res = strtod(p, &end);
+        if (end == p) { // ничего не прочитано
+           printf("Error: invalid input on line %d\n", line_number);
             return 3;
         }
-        if (iss.fail() && iss.eof()) continue; //строка пустая
-        //если ввели: a . iss.fail() = true, а iss.eof() = false, тк поток остановился перед a и сразу бросил ошибку, 
-        //потому проверка на ввод букв дальше. И чтение из потока, который броисил ошибку, не возможно. поток блокируется
+        if (errno == ERANGE) {
+            //проверка на переполнение
+            //Проверка res == ±HUGE_VAL нужна, чтобы отличить переполнение от underflow (там errno == ERANGE, но res близко к нулю, а не к бесконечности)
+            //я убрала это проверку
+            printf("Error: overflow on line %d\n", line_number);
+            return 3;
+        }
+        p = end;
 
-        while (iss >> x) {
-            if (x == 0) {
-                std::cout << "Error: деление на 0 в строке " << line_number << '\n';
+        while (1) {
+            while (*p == ' ' || *p == '\t') p++;
+            if (*p == '\0' || *p == '\n' || *p == '\r') break;
+
+            errno = 0;
+            double x = strtod(p, &end);
+            if (end == p) { // мусор вместо числа
+                printf("Error: invalid input on line %d\n", line_number);
+                return 3;
+            }
+            if (errno == ERANGE) {
+                printf("Error: overflow on line %d\n", line_number);
+                return 3;
+            }
+            if (x == 0.0) {
+                printf("Error: division by zero on line %d\n", line_number);
                 return 2;
             }
             res /= x;
-        }
-        if (iss.fail() && x == std::numeric_limits<double>::max()) {
-            std::cout << "Error: неправильный ввод в строке " << line_number << ", произошло переполнение\n";
-            return 3;
-        }
-        if (iss.fail() && !iss.eof()) {
-            std::cout << "Error: неправильный ввод в строке " << line_number << '\n';
-            return 3;
+            p = end;
         }
 
-        std::cout << res << std::endl; //std::endl делает flash автоматически
+        printf("%g\n", res);
+        fflush(stdout);
     }
 
     return 0;
