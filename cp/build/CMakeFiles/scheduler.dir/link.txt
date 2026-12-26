@@ -1,1 +1,0 @@
-/usr/bin/cc CMakeFiles/scheduler.dir/main.c.o CMakeFiles/scheduler.dir/parser.c.o CMakeFiles/scheduler.dir/validator.c.o CMakeFiles/scheduler.dir/runner.c.o -o scheduler 
