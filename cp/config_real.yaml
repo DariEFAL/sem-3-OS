@@ -1,0 +1,31 @@
+max_parallel: 3
+
+mutexes:
+  - file_lock
+
+jobs:
+  - id: 1
+    cmd: "mkdir -p /tmp/dag_work && seq 1 50000 > /tmp/dag_work/part1.txt"
+    deps: []
+
+  - id: 2
+    cmd: "mkdir -p /tmp/dag_work && seq 50001 100000 > /tmp/dag_work/part2.txt"
+    deps: []
+
+  - id: 3
+    cmd: "uname -a > /tmp/dag_work/sysinfo.txt && sleep 1"
+    deps: []
+
+  - id: 4
+    cmd: "wc -l /tmp/dag_work/part1.txt /tmp/dag_work/part2.txt >> /tmp/dag_work/report.log && sleep 1"
+    deps: [1, 2]
+    mutex: file_lock
+
+  - id: 5
+    cmd: "sha256sum /tmp/dag_work/sysinfo.txt >> /tmp/dag_work/report.log && sleep 1"
+    deps: [3]
+    mutex: file_lock
+
+  - id: 6
+    cmd: "tar -czf /tmp/dag_result.tar.gz -C /tmp/dag_work . && cat /tmp/dag_work/report.log"
+    deps: [4, 5]

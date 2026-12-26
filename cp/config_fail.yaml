@@ -1,0 +1,21 @@
+max_parallel: 3
+
+jobs:
+  - id: 1
+    cmd: "sleep 1"
+    deps: []
+  - id: 2
+    cmd: "sleep 1"
+    deps: []
+  - id: 3
+    cmd: "sleep 1"
+    deps: []
+  - id: 4
+    cmd: "echo 'Job 4 running long...'; sleep 10; echo 'Should not print'"
+    deps: [1, 2]
+  - id: 5
+    cmd: "echo 'Job 5 crashing!'; sleep 1; exit 1"
+    deps: [3]
+  - id: 6
+    cmd: "echo 'Job 6 should never start'"
+    deps: [4, 5]

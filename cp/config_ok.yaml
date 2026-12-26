@@ -1,0 +1,26 @@
+max_parallel: 3
+
+mutexes:
+  - mutex_1
+
+jobs:
+  - id: 1
+    cmd: "echo 'Job 1 start'; sleep 1; echo 'Job 1 end'"
+    deps: []
+  - id: 2
+    cmd: "echo 'Job 2 start'; sleep 1; echo 'Job 2 end'"
+    deps: []
+  - id: 3
+    cmd: "echo 'Job 3 start'; sleep 1; echo 'Job 3 end'"
+    deps: []
+  - id: 4
+    cmd: "echo 'Job 4 working'; sleep 2; echo 'Job 4 finished'"
+    deps: [1, 2]
+    mutex: mutex_1
+  - id: 5
+    cmd: "echo 'Job 5 working'; sleep 2; echo 'Job 5 finished'"
+    deps: [3]
+    mutex: mutex_1
+  - id: 6
+    cmd: "echo 'Job 6 (final) done!'"
+    deps: [4, 5]

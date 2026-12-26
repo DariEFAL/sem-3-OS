@@ -1,0 +1,12 @@
+max_parallel: 2
+
+jobs:
+  - id: 1
+    cmd: "echo 1"
+    deps: [3]
+  - id: 2
+    cmd: "echo 2"
+    deps: [1]
+  - id: 3
+    cmd: "echo 3"
+    deps: [2]

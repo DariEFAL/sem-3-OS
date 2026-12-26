@@ -1,0 +1,3 @@
+/home/ar/Dev/university/sem-3/sem-3-OS/cp/build/CMakeFiles/scheduler.dir
+/home/ar/Dev/university/sem-3/sem-3-OS/cp/build/CMakeFiles/edit_cache.dir
+/home/ar/Dev/university/sem-3/sem-3-OS/cp/build/CMakeFiles/rebuild_cache.dir
